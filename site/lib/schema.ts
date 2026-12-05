@@ -84,6 +84,10 @@ export const siteSchema = z.strictObject({
   }),
   projectGrid: z.array(z.strictObject({ window: z.number().int().optional(), tiles: z.array(tileSchema).min(1) })),
   footer: z.strictObject({
+    /** Shown beside the text where the live avatar cannot run (see components/Avatar.tsx). */
+    portrait: mediaSchema,
+    /** The headline above the philosophy. `**bold**` works. */
+    greeting: z.string(),
     contact: z.strictObject({ heading: z.string(), links: z.array(z.strictObject({ href: z.string(), label: z.string() })) }),
     philosophy: z.strictObject({ heading: z.string(), paragraphs: z.array(z.string()) }),
   }),

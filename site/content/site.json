@@ -318,6 +318,15 @@
     }
   ],
   "footer": {
+    "portrait": {
+      "kind": "video",
+      "project": "portraits",
+      "file": "portraits_clip_01_h264.mp4",
+      "webm": "portraits_clip_01_av1.webm",
+      "poster": "portraits_clip_01_poster.jpg",
+      "alt": "Animated avatar portrait of Christian Zschunke"
+    },
+    "greeting": "Hi, I'm **Chris**. I was born, stuff happened now I create digital art, nurture talent and fight bullshit. → Get in touch.",
     "contact": {
       "heading": "Get In Touch",
       "links": [

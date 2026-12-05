@@ -191,8 +191,9 @@ export async function createAvatar({ section, box, onLost }) {
   resize();
 
   // no work while the hero is scrolled out of view
-  const viewObserver = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) {
+  const viewObserver = new IntersectionObserver((entries) => {
+    // a fast jump can deliver several changes at once: only the newest one counts
+    if (entries[entries.length - 1].isIntersecting) {
       last = performance.now();
       dirty = true;
       renderer.setAnimationLoop(frame);
