@@ -14,14 +14,14 @@
         "poster": "microsoft_header_poster.jpg",
         "alt": "Animated geometric shapes saying goodbye to Wunderlist for Microsoft To Do"
       },
-      "title": "Saying goodbye is never easy. I helped Microsoft make that conversation feel **a little more human**",
+      "title": "Saying goodbye is never easy. I helped Microsoft make that conversation feel **a little more human**.",
       "intro": [
-        "When Microsoft decided to discontinue Wunderlist and move its focus to Microsoft To Do, it wasn't simply the end of another app. Over the years, Wunderlist had become part of people's everyday lives. They planned their days with it, shared lists with their families and, in some cases, used it to achieve things they had wanted to do for years.",
-        "That attachment was something I wanted to take seriously. Instead of simply explaining what was changing, I wanted to acknowledge what people were leaving behind while showing that change can also create new possibilities.",
-        "Together we told that story through a family facing changes of their own. Rather than making it literal, I chose to reduce the world and its characters to simple geometric shapes, building on a visual language we had developed with the team in an earlier collaboration. The abstraction gave us room to approach a personal subject without becoming sentimental. The characters could be anyone, and their story could belong to anyone.",
-        "What started as a difficult product announcement became a story about something much more human: letting go of what we know and finding something new on the other side."
+        "When Microsoft decided to retire Wunderlist in favor of Microsoft To Do, it wasn't just the end of an app. People had planned their days with it, shared lists with their families and used it to finally do things they'd wanted to do for years.",
+        "I wanted to take that attachment seriously: not just explain what was changing, but acknowledge what people were leaving behind and show what could come next.",
+        "So we told it through a family facing changes of their own, built from simple geometric shapes. The abstraction let us approach something personal without getting sentimental. These characters could be anyone.",
+        "A difficult product announcement became a story about letting go and finding something new on the other side."
       ],
-      "credit": "Comissioned Work | Microsoft | 2019 | **Creative Direction & Artist**"
+      "credit": "Commissioned Work | Microsoft | 2019 | **Creative Direction & Artist**"
     },
     {
       "id": "81a335c8",
@@ -79,7 +79,7 @@
         {
           "span": 5,
           "media": null,
-          "text": "The visual constrain, of using only geometric shapes, had us develop beautiful visual metaphors for the characters emotions."
+          "text": "With only simple shapes to work with, we had to find other ways to show how the characters felt. That's where the best metaphors came from."
         },
         {
           "span": 7,
@@ -126,7 +126,7 @@
       "from": 4,
       "to": 12,
       "align": "end",
-      "text": "We build this animation on an earlier collaboration where we told charming stories from the users perspective."
+      "text": "We'd done this before, in an earlier project with the team that told charming stories from the user's point of view."
     },
     {
       "id": "4c179521",
@@ -155,7 +155,7 @@
         {
           "span": 5,
           "media": null,
-          "text": "The visual language for both animations was derived from the simple shapes that make up every modern UI.\n\nWe added depth and tangible materials to create visual interest and extend our options for storytelling."
+          "text": "Both animations grew out of the simple shapes behind every modern interface.\n\nWe added depth and tangible materials to make them richer and give us more ways to tell a story."
         },
         {
           "span": 7,
