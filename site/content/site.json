@@ -13,7 +13,7 @@
         {
           "href": "/projects/galvany",
           "title": [
-            "GALAVANY",
+            "GALVANY",
             "EFFORTLESS"
           ],
           "span": 12,
@@ -303,7 +303,7 @@
         {
           "title": [
             "PAYPAL",
-            "INTRo"
+            "INTRO"
           ],
           "span": 6,
           "media": {
@@ -338,13 +338,10 @@
     "philosophy": {
       "heading": "Philosophy",
       "paragraphs": [
-        "Creative work isn't about sounding smart. It's not about chasing whatever's trending or performing genius for people who aren't paying attention anyway.",
-        "It's about saying something, in a way that actually lands.",
-        "Collaboration is harder than people admit. It means talking about your actual ideas, not the polished version you think people want to hear. It means asking dumb questions. It means ego is the enemy.",
-        "Mistakes aren't failures. That's become a cliché, but it's still true. Some of the best decisions start as accidents. Imperfections aren't the thing you fix before you ship, sometimes they're the whole point.",
-        "If something doesn't serve the idea, cut it. Doesn't matter how long it took or how clever it is. The work should feel inevitable, not assembled.",
-        "Curiosity keeps things from getting stale. The moment I think I've figured out how to do something, the work starts to die a little. Standing still feels safe. It isn't.",
-        "If we're not enjoying it at least some of the time, something's wrong — with the brief, the process, or both. Worth finding out which."
+        "Creative work isn't about sounding smart or chasing whatever's trending. It's about saying something in a way that actually lands. If something doesn't serve the idea, I cut it, however long it took or however clever it is.",
+        "Collaboration is harder than people admit. It means putting your real ideas on the table, not the polished version you think people want to hear. It means asking dumb questions and leaving your ego out of it.",
+        "Some of the best decisions start as accidents, and some imperfections turn out to be the whole point. I try to stay curious enough to notice. The moment I think I've figured out how to do something, the work starts to die a little.",
+        "And we should be enjoying this, at least some of the time. If we're not, something's wrong with the brief, the process or both. Worth finding out which."
       ]
     }
   }
