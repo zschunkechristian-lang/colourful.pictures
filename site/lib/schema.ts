@@ -37,7 +37,8 @@ export const frameSchema = z.union([z.string().min(1), z.strictObject({ file: z.
 const id = z.string().regex(/^[a-z0-9]{6,12}$/);
 
 export const sectionSchema = z.discriminatedUnion("type", [
-  z.strictObject({ id, type: z.literal("hero"), media: mediaSchema.nullable(), title: z.string(), intro: z.array(z.string()), credit: z.string() }),
+  // `avatar`: show the live WebGL avatar in place of the media, which stays as the fallback (components/Avatar.tsx)
+  z.strictObject({ id, type: z.literal("hero"), media: mediaSchema.nullable(), avatar: z.literal(true).optional(), title: z.string(), intro: z.array(z.string()), credit: z.string() }),
   // empty `project` = film slot not filled yet (editor placeholder; renders nothing in the site)
   z.strictObject({ id, type: z.literal("film"), project: z.string(), file: z.string().optional(), webm: z.string().optional(), poster: z.string().optional() }),
   z.strictObject({ id, type: z.literal("credits"), items: z.array(z.strictObject({ label: z.string(), value: z.array(z.string()) })) }),

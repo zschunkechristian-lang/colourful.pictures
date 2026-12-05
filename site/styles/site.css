@@ -307,6 +307,33 @@ button {
   margin-top: 8px;
 }
 
+/* ── Live avatar (components/Avatar.tsx) ──────────────────────────────
+   One canvas lies over the whole hero so the swarm can roam; the text stays above it. */
+.hero--avatar {
+  position: relative;
+}
+.avatar {
+  width: 100%;
+  height: 100%;
+  background: var(--avatar-bg);
+}
+.hero--avatar > canvas {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.hero--avatar > canvas[data-ready] {
+  opacity: 1;
+}
+.hero--avatar .hero__text {
+  position: relative;
+  z-index: 3;
+}
+
 /* ── Film (master player) ─────────────────────────────────────────────── */
 
 .film {
