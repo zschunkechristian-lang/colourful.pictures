@@ -1,6 +1,7 @@
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import type { Cell, Section, SiteData, Tile } from "../lib/types";
 import { MediaView } from "./Media";
+import { Avatar } from "./Avatar";
 import { Player } from "./Player";
 import { Carousel } from "./Carousel";
 
@@ -85,11 +86,12 @@ export function SectionView({ section, edit, slug }: { section: Section; edit?: 
   const key = (f: string) => `${section.id}:${f}`;
   const set = (patch: Record<string, unknown>, f: string) => edit!.update({ ...section, ...patch } as Section, key(f));
   switch (section.type) {
-    case "hero":
+    case "hero": {
+      const live = !!section.avatar && !edit; // the editor shows the media itself
       return (
-        <section className="hero">
+        <section className={live ? "hero hero--avatar" : "hero"}>
           <div className="hero__media">
-            <MediaView media={section.media} resume />
+            {live ? <Avatar media={section.media} /> : <MediaView media={section.media} resume />}
             {edit?.mediaSlot(section)}
           </div>
           <div className="hero__text">
@@ -120,6 +122,7 @@ export function SectionView({ section, edit, slug }: { section: Section; edit?: 
           </div>
         </section>
       );
+    }
     case "film":
       if (!section.project || !section.file) return edit ? edit.empty(section, "Film — empty") : null;
       return (

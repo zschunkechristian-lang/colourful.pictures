@@ -21,6 +21,8 @@ export const PageHead = ({ project, path, jsonLd }: { project: Project; path: st
     {(() => {
       // the first thing on screen is the hero (or home reel) poster: fetch it at high priority
       const first = project.sections.find((s) => s.type === "hero" || s.type === "reel");
+      // the live avatar draws on a flat colour and shows no poster, so there is nothing to fetch early
+      if (first?.type === "hero" && first.avatar) return null;
       const img = first && (first.type === "hero" || first.type === "reel") ? mediaImage(first.media) : undefined;
       return img ? <link rel="preload" as="image" href={img.url} fetchPriority="high" /> : null;
     })()}
