@@ -89,7 +89,7 @@ export function SectionView({ section, edit, slug }: { section: Section; edit?: 
     case "hero": {
       const live = !!section.avatar && !edit; // the editor shows the media itself
       return (
-        <section className={live ? "hero hero--avatar" : "hero"}>
+        <section className={live ? "hero avatar-stage" : "hero"}>
           <div className="hero__media">
             {live ? <Avatar media={section.media} /> : <MediaView media={section.media} resume />}
             {edit?.mediaSlot(section)}
@@ -284,41 +284,53 @@ export function FooterView({ footer, site, edit }: { footer: SiteData["footer"];
   const T = edit?.Text;
   const set = (next: SiteData["footer"], key: string) => edit!.update({ ...site!, footer: next }, `footer:${key}`);
   return (
-    <section className="footer">
-      <div className="footer__grid">
-        <div className="footer__col">
-          <div className="footer__head">
-            {T ? <T as="span" value={footer.contact.heading} format="plain" placeholder="Heading" onChange={(v) => set({ ...footer, contact: { ...footer.contact, heading: v } }, "ch")} /> : <span>{footer.contact.heading}</span>}
-            <hr />
-          </div>
-          <div className="footer__links">
-            {footer.contact.links.map((l, i) =>
-              T ? (
-                <a key={i} href={l.href || undefined}>
-                  <T as="span" value={l.label} format="plain" placeholder="Link text" onChange={(v) => set({ ...footer, contact: { ...footer.contact, links: footer.contact.links.map((x, j) => (j === i ? { ...x, label: v } : x)) } }, `ll${i}`)} />
-                  {edit!.link(i)}
-                </a>
-              ) : <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>,
-            )}
-            {edit?.addLink()}
-          </div>
+    <section className="footer" id="contact">
+      {/* the avatar canvas is laid over this whole grid, so the swarm can roam over the text too */}
+      <div className={T ? "footer__grid" : "footer__grid avatar-stage"}>
+        <div className="footer__media">
+          {/* the editor shows the fallback media itself */}
+          {T ? <MediaView media={footer.portrait} /> : <Avatar media={footer.portrait} lazy />}
         </div>
         <div className="footer__col">
-          <div className="footer__head">
-            {T ? <T as="span" value={footer.philosophy.heading} format="plain" placeholder="Heading" onChange={(v) => set({ ...footer, philosophy: { ...footer.philosophy, heading: v } }, "ph")} /> : <span>{footer.philosophy.heading}</span>}
-            <hr />
+          {T ? (
+            <T as="h2" className="footer__greeting" value={footer.greeting} format="rich" placeholder="Headline" onChange={(v) => set({ ...footer, greeting: v }, "greeting")} />
+          ) : (
+            <h2 className="footer__greeting">{inline(footer.greeting)}</h2>
+          )}
+          <div className="footer__block footer__block--fill">
+            <div className="footer__head">
+              {T ? <T as="span" value={footer.philosophy.heading} format="plain" placeholder="Heading" onChange={(v) => set({ ...footer, philosophy: { ...footer.philosophy, heading: v } }, "ph")} /> : <span>{footer.philosophy.heading}</span>}
+              <hr />
+            </div>
+            <div className="footer__text">
+              {footer.philosophy.paragraphs.map((p, i) =>
+                T ? (
+                  <T
+                    key={i} as="p" value={p} format="plain" placeholder="Paragraph"
+                    onChange={(v) => set({ ...footer, philosophy: { ...footer.philosophy, paragraphs: footer.philosophy.paragraphs.map((x, j) => (j === i ? v : x)) } }, `pp${i}`)}
+                    onEnter={(at) => set({ ...footer, philosophy: { ...footer.philosophy, paragraphs: [...footer.philosophy.paragraphs.slice(0, i), p.slice(0, at), p.slice(at), ...footer.philosophy.paragraphs.slice(i + 1)] } }, `pe${i}`)}
+                    onBackspaceEmpty={() => footer.philosophy.paragraphs.length > 1 && set({ ...footer, philosophy: { ...footer.philosophy, paragraphs: footer.philosophy.paragraphs.filter((_, j) => j !== i) } }, `pd${i}`)}
+                  />
+                ) : <p key={i}>{p}</p>,
+              )}
+            </div>
           </div>
-          <div className="footer__text">
-            {footer.philosophy.paragraphs.map((p, i) =>
-              T ? (
-                <T
-                  key={i} as="p" value={p} format="plain" placeholder="Paragraph"
-                  onChange={(v) => set({ ...footer, philosophy: { ...footer.philosophy, paragraphs: footer.philosophy.paragraphs.map((x, j) => (j === i ? v : x)) } }, `pp${i}`)}
-                  onEnter={(at) => set({ ...footer, philosophy: { ...footer.philosophy, paragraphs: [...footer.philosophy.paragraphs.slice(0, i), p.slice(0, at), p.slice(at), ...footer.philosophy.paragraphs.slice(i + 1)] } }, `pe${i}`)}
-                  onBackspaceEmpty={() => footer.philosophy.paragraphs.length > 1 && set({ ...footer, philosophy: { ...footer.philosophy, paragraphs: footer.philosophy.paragraphs.filter((_, j) => j !== i) } }, `pd${i}`)}
-                />
-              ) : <p key={i}>{p}</p>,
-            )}
+          <div className="footer__block">
+            <div className="footer__head">
+              {T ? <T as="span" value={footer.contact.heading} format="plain" placeholder="Heading" onChange={(v) => set({ ...footer, contact: { ...footer.contact, heading: v } }, "ch")} /> : <span>{footer.contact.heading}</span>}
+              <hr />
+            </div>
+            <div className="footer__links">
+              {footer.contact.links.map((l, i) =>
+                T ? (
+                  <a key={i} href={l.href || undefined}>
+                    <T as="span" value={l.label} format="plain" placeholder="Link text" onChange={(v) => set({ ...footer, contact: { ...footer.contact, links: footer.contact.links.map((x, j) => (j === i ? { ...x, label: v } : x)) } }, `ll${i}`)} />
+                    {edit!.link(i)}
+                  </a>
+                ) : <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>,
+              )}
+              {edit?.addLink()}
+            </div>
           </div>
         </div>
       </div>

@@ -7,7 +7,7 @@ export function NotFound() {
   return (
     <body>
       <div className="frame">
-        <Nav />
+        <Nav contactHref="mailto:hello@colourful.pictures?subject=Let%27s%20connect" />
         <main className="content">
           <div className="closing" style={{ minHeight: "70lvh" }}>
             <p style={{ margin: 0 }}>

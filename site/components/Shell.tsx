@@ -105,7 +105,8 @@ export function useSmoothScroll(enabled = true) {
   }, [enabled]);
 }
 
-export function Nav({ current = "" }: { current?: string }) {
+/** `contactHref`: where the vertical artwork leads; the footer, except on pages that have none. */
+export function Nav({ current = "", contactHref = "#contact" }: { current?: string; contactHref?: string }) {
   const link = (href: string, svg: string, label: string) => (
     <a className="nav__link" href={href} aria-label={label} aria-current={current === href ? "page" : undefined}>
       <Svg src={svg} />
@@ -121,7 +122,7 @@ export function Nav({ current = "" }: { current?: string }) {
       </div>
       <ThemeToggle />
       <div className="nav__contact">
-        <a href="mailto:hello@colourful.pictures?subject=Let%27s%20connect" target="_blank" rel="noreferrer" aria-label="Get in touch">
+        <a href={contactHref} aria-label="Get in touch">
           <Svg src={contactSvg} />
         </a>
       </div>

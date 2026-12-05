@@ -308,8 +308,8 @@ button {
 }
 
 /* ── Live avatar (components/Avatar.tsx) ──────────────────────────────
-   One canvas lies over the whole hero so the swarm can roam; the text stays above it. */
-.hero--avatar {
+   One canvas lies over the whole hero (or footer) so the swarm can roam; the text stays above it. */
+.avatar-stage {
   position: relative;
 }
 .avatar {
@@ -317,7 +317,7 @@ button {
   height: 100%;
   background: var(--avatar-bg);
 }
-.hero--avatar > canvas {
+.avatar-stage > canvas {
   position: absolute;
   left: 0;
   z-index: 2;
@@ -326,10 +326,11 @@ button {
   opacity: 0;
   transition: opacity 0.8s ease;
 }
-.hero--avatar > canvas[data-ready] {
+.avatar-stage > canvas[data-ready] {
   opacity: 1;
 }
-.hero--avatar .hero__text {
+.avatar-stage .hero__text,
+.avatar-stage .footer__col {
   position: relative;
   z-index: 3;
 }
@@ -826,24 +827,65 @@ button {
 }
 .footer__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr; /* wide enough that the text fits beside one screen of avatar */
   column-gap: var(--gutter);
   width: 100%;
-  padding: 120px 0 120px 100px;
+  min-height: inherit;
+  padding: 0 var(--gutter) var(--gutter);
+}
+/* the swarm stops at the avatar box's outer edge instead of spilling into the gutter */
+.footer__grid > canvas {
+  clip-path: inset(0 0 0 var(--gutter));
+}
+.footer__media {
+  position: relative;
+  min-height: calc(100dvh - var(--gutter));
+  overflow: hidden;
+}
+.footer__media > * {
+  position: absolute;
+  inset: 0;
 }
 .footer__col {
-  padding-right: 6rem;
+  display: flex;
+  flex-direction: column;
+  row-gap: 32px; /* greeting at the top, contact at the bottom */
+}
+/* the philosophy takes the space left between them and sits in its middle */
+.footer__block--fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+.footer__links a:last-child {
+  margin-bottom: 0; /* ends level with the avatar box */
+}
+.footer__greeting,
+.footer__head span {
+  font-size: clamp(1.75rem, 2.2vw, 3rem);
+}
+.footer__greeting {
+  margin: 0;
+  font-family: "PP Hatton", sans-serif;
+  font-style: italic;
+  font-weight: 200;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.footer__greeting b {
+  font-weight: inherit;
+  color: var(--accent);
 }
 .footer__head {
   margin-bottom: 1rem;
 }
 .footer__head span {
   display: block;
-  margin-bottom: 2rem;
+  margin-bottom: 0.75rem;
   font-family: "PP Hatton", sans-serif;
   font-style: italic;
   font-weight: 300;
-  font-size: var(--cg-font-h1);
   line-height: 1.2;
   letter-spacing: 0.1rem;
 }
@@ -860,11 +902,22 @@ button {
 .footer__links a {
   display: flex;
   align-items: center;
-  margin-bottom: 1rem;
+  align-self: flex-start; /* only the text itself is hoverable */
+  margin-bottom: 0.5rem;
   font-family: "PP Neue Montreal", sans-serif;
   font-size: var(--cg-font-h5);
   font-weight: 300;
   letter-spacing: 0.04em;
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+.footer__links a:hover,
+.footer__links a:focus-visible {
+  transform: translateX(12px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer__links a {
+    transition: none;
+  }
 }
 .footer__text {
   font-family: "Work Sans", sans-serif;
@@ -874,7 +927,10 @@ button {
   letter-spacing: 0.02em;
 }
 .footer__text p {
-  margin: 0 0 1.2em;
+  margin: 0 0 0.9em;
+}
+.footer__text p:last-child {
+  margin-bottom: 0;
 }
 
 /* ── Cursor ───────────────────────────────────────────────────────────── */
@@ -1117,10 +1173,14 @@ body.has-fine-pointer [role="button"] {
 
   .footer__grid {
     grid-template-columns: 1fr;
-    padding: 120px var(--gutter);
+    row-gap: var(--gutter);
+    overflow: hidden;
   }
-  .footer__col {
-    padding-right: 0;
+  .footer__grid > canvas {
+    clip-path: inset(0 var(--gutter)); /* stacked: the box has a gutter on both sides */
+  }
+  .footer__media {
+    min-height: 66lvh;
   }
 }
 
