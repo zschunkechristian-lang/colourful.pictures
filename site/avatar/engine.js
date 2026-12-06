@@ -10,6 +10,7 @@ import { massProperties } from './mass.js';
 import { Part } from './parts.js';
 import { Swarm } from './swarm.js';
 import { createPipeline } from './postprocess.js';
+import { mountRippleDebug } from './debugRipple.js';
 import { createPartCollisions } from './partCollisions.js';
 
 // framing of the character inside the media box, matching the original portrait render
@@ -205,6 +206,8 @@ export async function createAvatar({ section, box, onLost }) {
       if (!project(event)) return;
       for (let n = 1 + Math.floor(Math.random() * 5); n > 0; n--) swarm.add(point, SWARM.max);
       follow();
+      const rect = canvas.getBoundingClientRect();
+      pipeline.ripple((event.clientX - rect.left) / rect.width, 1 - (event.clientY - rect.top) / rect.height);
       dirty = true;
     },
     pointermove(event) {
@@ -239,6 +242,10 @@ export async function createAvatar({ section, box, onLost }) {
     if (project(mouse)) follow();
     else leave();
   };
+  // slider panel for the ripple: in dev, or with ?debug in the URL
+  const removeDebug = CLICK_MODE && (import.meta.env.DEV || /[?&]debug/.test(location.search))
+    ? mountRippleDebug(() => { pipeline.ripple(0.5, 0.5); dirty = true; })
+    : null;
   const onBlur = () => { mouse = null; leave(); };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('blur', onBlur);
@@ -265,7 +272,7 @@ export async function createAvatar({ section, box, onLost }) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     // nothing is moving: keep the last picture and spare the GPU
-    if (!dirty && !swarm.active && parts.every(atRest)) return;
+    if (!dirty && !pipeline.rippling && !swarm.active && parts.every(atRest)) return;
     dirty = false;
     advance(Math.max(dt, 0));
   }
@@ -316,6 +323,7 @@ export async function createAvatar({ section, box, onLost }) {
       section.classList.remove('avatar-stage--idle');
       keyLight.dispose();
       environment.dispose();
+      removeDebug?.();
       pipeline.dispose();
       renderer.dispose();
       renderer.forceContextLoss(); // browsers allow only a few live WebGL contexts
