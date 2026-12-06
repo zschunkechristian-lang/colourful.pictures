@@ -350,14 +350,28 @@ button {
   position: absolute;
   z-index: 4;
   transform: translate(-50%, -50%);
-  padding: 0.9em 1.6em;
-  border: 1px solid currentColor;
+  padding: 0.7em 1.5em;
+  border: 0;
   border-radius: 999px;
   background: var(--bg);
   color: var(--fg);
-  font: inherit;
+  font-family: "PP Hatton", sans-serif; /* the headline font, as in .hero__title */
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.4em;
+  letter-spacing: 0.05rem;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.avatar-start:hover,
+.avatar-start:focus-visible {
+  background: var(--fg);
+  color: var(--bg);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.avatar-start:active {
+  transform: translate(-50%, -50%) scale(0.97);
 }
 .avatar-stage .hero__text,
 .avatar-stage .footer__col {
