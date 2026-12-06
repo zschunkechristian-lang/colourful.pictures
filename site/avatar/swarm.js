@@ -26,6 +26,7 @@ const SHAPE_VOLUMES = SHAPES.map((g) => massProperties(g).volume);
 // values at speed = 1
 const MAX_SPEED = 6.5;
 const WANDER_SPEED = 0.85;
+const GROW_SECONDS = 0.45; // a new shape grows from nothing to full size in this time, easing out
 
 export class Swarm {
   constructor(scene) {
@@ -34,6 +35,9 @@ export class Swarm {
     this.following = false;  // cursor is inside the window
     this.target = new THREE.Vector3();
     this.items = [];
+    this.clock = 0;          // seconds of drawn time, for the grow-in
+    this.count = 0;          // experiment: starts empty, 1-5 shapes are added per click
+    this.persistent = true;  // shapes stay on screen after the cursor leaves
     this.view = { x: 4, y: 3, center: { x: 0, y: 0 } }; // visible area: half size and centre
     this.refresh();
   }
@@ -49,6 +53,7 @@ export class Swarm {
       sizeSeed: random(-1, 1),
       pullSeed: random(-1, 1),
       dampingSeed: random(-1, 1),
+      birth: -Infinity,
       position: new THREE.Vector3(),
       velocity: new THREE.Vector3(),
       aim: randomVector(),
@@ -59,8 +64,8 @@ export class Swarm {
 
   // Creates the objects and sizes them from SWARM.
   refresh() {
-    while (this.items.length > SWARM.count) this.scene.remove(this.items.pop().mesh);
-    while (this.items.length < SWARM.count) {
+    while (this.items.length > this.count) this.scene.remove(this.items.pop().mesh);
+    while (this.items.length < this.count) {
       const s = this.createItem(this.items.length);
       this.items.push(s);
       // added while the swarm is out: fly in from beyond the edge
@@ -78,11 +83,27 @@ export class Swarm {
       const pull = SWARM.attraction * SWARM.attractionVariation ** s.pullSeed;
       s.mesh.geometry = SHAPES[shape];
       s.mesh.scale.setScalar(size);
+      s.size = size;
       s.radius = size * 0.9;
       s.mass = SHAPE_VOLUMES[shape] * size ** 3 * SWARM.density;
       s.pull = pull * speed * speed;
       s.drag = 2 * SWARM.damping * (1 + 0.35 * s.dampingSeed) * Math.sqrt(pull) * speed;
     });
+  }
+
+  // Experiment: one more shape, born at `point`. Returns false at the cap.
+  add(point, max = 138) {
+    if (this.count >= max) return false;
+    this.count++;
+    this.refresh();
+    const s = this.items[this.items.length - 1];
+    s.position.copy(point).add(randomVector().multiplyScalar(0.3));
+    s.velocity.copy(randomVector()).multiplyScalar(2 * SWARM.speed);
+    s.mesh.visible = true;
+    s.birth = this.clock;
+    s.mesh.scale.setScalar(0);
+    this.active = true;
+    return true;
   }
 
   // Cursor entered: bring the swarm in from just beyond the entry point.
@@ -101,7 +122,7 @@ export class Swarm {
   // Cursor left: the swarm chases it out of the picture.
   leave(outward, distance) {
     this.following = false;
-    this.target.addScaledVector(outward, distance);
+    if (!this.persistent) this.target.addScaledVector(outward, distance);
   }
 
   step(parts, time, dt) {
@@ -121,7 +142,7 @@ export class Swarm {
       // after the cursor has left, each object disappears once it is off screen
       const outside = Math.abs(s.position.x - this.view.center.x) > this.view.x + 0.5
         || Math.abs(s.position.y - this.view.center.y) > this.view.y + 0.5;
-      if (!this.following && outside) s.mesh.visible = false;
+      if (!this.following && outside && !this.persistent) s.mesh.visible = false;
       else gone = false;
     }
 
@@ -131,7 +152,7 @@ export class Swarm {
       for (const part of parts) this.collidePart(s, part);
     }
 
-    if (!this.following && gone) this.active = false;
+    if (!this.following && gone && !this.persistent) this.active = false;
   }
 
   collideSelf() {
@@ -192,7 +213,12 @@ export class Swarm {
 
   sync(dt) {
     if (!this.active) return;
+    this.clock += dt;
     for (const s of this.items) {
+      const t = Math.min((this.clock - s.birth) / GROW_SECONDS, 1);
+      const grown = 1 - (1 - t) ** 3; // ease-out
+      s.mesh.scale.setScalar(s.size * grown);
+      s.radius = s.size * 0.9 * grown;
       s.mesh.position.copy(s.position);
       s.mesh.rotation.x += s.spin.x * dt;
       s.mesh.rotation.y += s.spin.y * dt;

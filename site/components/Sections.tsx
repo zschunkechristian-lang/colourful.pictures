@@ -300,7 +300,6 @@ export function FooterView({ footer, site, edit }: { footer: SiteData["footer"];
           <div className="footer__block footer__block--fill">
             <div className="footer__head">
               {T ? <T as="span" value={footer.philosophy.heading} format="plain" placeholder="Heading" onChange={(v) => set({ ...footer, philosophy: { ...footer.philosophy, heading: v } }, "ph")} /> : <span>{footer.philosophy.heading}</span>}
-              <hr />
             </div>
             <div className="footer__text">
               {footer.philosophy.paragraphs.map((p, i) =>
@@ -318,7 +317,6 @@ export function FooterView({ footer, site, edit }: { footer: SiteData["footer"];
           <div className="footer__block">
             <div className="footer__head">
               {T ? <T as="span" value={footer.contact.heading} format="plain" placeholder="Heading" onChange={(v) => set({ ...footer, contact: { ...footer.contact, heading: v } }, "ch")} /> : <span>{footer.contact.heading}</span>}
-              <hr />
             </div>
             <div className="footer__links">
               {footer.contact.links.map((l, i) =>
