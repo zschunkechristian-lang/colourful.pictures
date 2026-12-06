@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import homeSvg from "../assets/nav-home.svg?raw";
 import playSvg from "../assets/nav-play.svg?raw";
 import infoSvg from "../assets/nav-info.svg?raw";
@@ -8,9 +8,19 @@ import contactSvg from "../assets/contact-vertical.svg?raw";
 const Svg = ({ src }: { src: string }) => <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: src }} />;
 
 type Theme = "light" | "dark";
-/** Light/dark toggle. Follows the system theme until the visitor picks one. */
+
+const EYE_OUTLINE = "M0 8L3.07945 4.30466C4.29638 2.84434 6.09909 2 8 2C9.90091 2 11.7036 2.84434 12.9206 4.30466L16 8L12.9206 11.6953C11.7036 13.1557 9.90091 14 8 14C6.09909 14 4.29638 13.1557 3.07945 11.6953L0 8Z";
+const SHUT_MS = 1000; // how long the eye stays closed while the background fades
+
+/** Light/dark toggle, drawn as an eye: the pupil follows the cursor, the lid blinks as the theme flips.
+ *  Follows the system theme until the visitor picks one. */
 function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("light");
+  const lid = useRef<SVGRectElement>(null);
+  const hole = useRef<SVGCircleElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const eye = useRef({ x: 0, y: 0, tx: 0, ty: 0, open: 1, target: 1, busy: false, onShut: null as null | (() => void) });
+
   useEffect(() => {
     const read = () => setTheme((document.documentElement.dataset.theme as Theme | undefined) ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
     read();
@@ -18,7 +28,44 @@ function ThemeToggle() {
     mq.addEventListener("change", read);
     return () => mq.removeEventListener("change", read);
   }, []);
-  const toggle = () => {
+
+  useEffect(() => {
+    const e = eye.current;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerType !== "mouse" || still || !svg.current) return;
+      const r = svg.current.getBoundingClientRect();
+      const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1, k = Math.min(d / 260, 1);
+      e.tx = (dx / d) * 2.6 * k;
+      e.ty = (dy / d) * 1.4 * k;
+    };
+    const leave = () => { e.tx = 0; e.ty = 0; };
+    window.addEventListener("pointermove", move);
+    document.documentElement.addEventListener("pointerleave", leave);
+    let raf = 0;
+    const tick = () => {
+      e.x += (e.tx - e.x) * 0.16;
+      e.y += (e.ty - e.y) * 0.16;
+      e.open += (e.target - e.open) * 0.38;
+      if (e.onShut && e.open < 0.02) {
+        e.open = 0;
+        const done = e.onShut;
+        e.onShut = null;
+        done();
+      }
+      hole.current?.setAttribute("cx", (8 + e.x).toFixed(3));
+      hole.current?.setAttribute("cy", (8 + e.y).toFixed(3));
+      // the lid clips the shape top and bottom around the centre line; the eye itself keeps its proportions
+      lid.current?.setAttribute("y", (8 - 7 * e.open).toFixed(3));
+      lid.current?.setAttribute("height", (14 * e.open).toFixed(3));
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); document.documentElement.removeEventListener("pointerleave", leave); };
+  }, []);
+
+  const apply = () => {
     const root = document.documentElement;
     const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     const current = (root.dataset.theme as Theme | undefined) ?? system;
@@ -27,12 +74,31 @@ function ThemeToggle() {
     setTheme(next);
     try { localStorage.setItem("theme", next); } catch {}
   };
-
+  const toggle = () => {
+    const e = eye.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+    if (e.busy) return;
+    e.busy = true;
+    e.target = 0; // clip the eye until it is shut completely
+    e.onShut = () => {
+      apply(); // flip the theme while the eye is closed
+      setTimeout(() => { e.target = 1; e.busy = false; }, SHUT_MS);
+    };
+  };
   return (
     <div className="nav__theme">
       <button onClick={toggle} aria-label="Dark mode" aria-pressed={theme === "dark"}>
-        <svg viewBox="0 0 16 16">
-          <path fillRule="evenodd" clipRule="evenodd" d="M0 8L3.07945 4.30466C4.29638 2.84434 6.09909 2 8 2C9.90091 2 11.7036 2.84434 12.9206 4.30466L16 8L12.9206 11.6953C11.7036 13.1557 9.90091 14 8 14C6.09909 14 4.29638 13.1557 3.07945 11.6953L0 8ZM8 11C9.65685 11 11 9.65685 11 8C11 6.34315 9.65685 5 8 5C6.34315 5 5 6.34315 5 8C5 9.65685 6.34315 11 8 11Z" />
+        <svg ref={svg} viewBox="0 0 16 16">
+          <defs>
+            <mask id="eye-pupil" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+              <rect width="16" height="16" fill="#fff" />
+              <circle ref={hole} cx="8" cy="8" r="3" fill="#000" />
+            </mask>
+            <clipPath id="eye-lid">
+              <rect ref={lid} x="0" y="1" width="16" height="14" />
+            </clipPath>
+          </defs>
+          <path d={EYE_OUTLINE} mask="url(#eye-pupil)" clipPath="url(#eye-lid)" />
         </svg>
       </button>
     </div>
