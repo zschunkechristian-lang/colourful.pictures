@@ -19,7 +19,8 @@ const TAP_HOLD_MS = 2200; // touch: how long the swarm stays after a tap
 const TILT_RANGE = 22;    // tilt: degrees from the middle to the edge of the canvas
 const TILT_SMOOTH = 0.2;  // tilt: share of the remaining distance covered per sensor reading
 const TILT_DRIFT = 0.002; // tilt: how fast the middle follows the way the phone is held
-const OBJECT_COUNT = SWARM.count;
+const MAX_SHAPES = 138; // experiment: shapes per click are random (1-5), up to this many in total
+const BLEED = 24; // px the canvas reaches below the box; the cut-off edge (and the blur's fade) stays out of sight
 const REST = 1e-6;
 
 const atRest = (p) => p.offset.lengthSq() < REST && p.velocity.lengthSq() < REST
@@ -30,7 +31,6 @@ const atRest = (p) => p.offset.lengthSq() < REST && p.velocity.lengthSq() < REST
 export async function createAvatar({ section, box, onLost }) {
   // phones and tablets: fewer objects, no ambient occlusion, lower resolution
   const lite = matchMedia('(max-width: 991px), (pointer: coarse)').matches;
-  SWARM.count = Math.round(OBJECT_COUNT * (lite ? 0.5 : 1));
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); // throws without WebGL 2
   const scene = new THREE.Scene();
@@ -69,10 +69,12 @@ export async function createAvatar({ section, box, onLost }) {
     const width = section.clientWidth, height = box.offsetHeight;
     if (!width || !height || !box.offsetWidth) return;
 
-    const ratio = Math.min(devicePixelRatio, lite ? 1.5 : 2, Math.sqrt(MAX_PIXELS / (width * height)));
+    const full = height + BLEED; // the character carries on below the box, hidden by the clip
+    const ratio = Math.min(devicePixelRatio, lite ? 1.5 : 2, Math.sqrt(MAX_PIXELS / (width * full)));
     renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height);
-    pipeline.setSize(width, height);
+    renderer.setSize(width, full);
+    pipeline.setSize(width, full);
+    canvas.style.setProperty('--bleed', `${BLEED}px`); // the stylesheet clips the strip off
     canvas.style.top = `${box.offsetTop}px`;
     placeStartButton();
 
@@ -82,7 +84,7 @@ export async function createAvatar({ section, box, onLost }) {
     camera.left = -centerX / unit;
     camera.right = (width - centerX) / unit;
     camera.top = centerY / unit;
-    camera.bottom = -(height - centerY) / unit;
+    camera.bottom = -(full - centerY) / unit;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
@@ -112,7 +114,7 @@ export async function createAvatar({ section, box, onLost }) {
     outward.subVectors(point, HEAD_CENTER).setZ(0);
     if (outward.lengthSq() < 1e-6) outward.set(1, 0, 0);
     outward.normalize();
-    return Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1;
+    return Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && clientY <= rect.bottom - BLEED;
   }
 
   function follow() {
@@ -125,17 +127,13 @@ export async function createAvatar({ section, box, onLost }) {
     if (swarm.following) swarm.leave(outward, 12);
   }
 
-  // --- start button (phones): there is no cursor, so the visitor starts it with a tap ---
+  // --- start button (experiment: on every device) ---
   let startButton = null;
-  if (matchMedia('(pointer: coarse)').matches) {
+  {
     startButton = document.createElement('button');
     startButton.type = 'button';
     startButton.className = 'avatar-start';
     startButton.textContent = 'tap to give me ideas';
-    startButton.addEventListener('click', () => {
-      section.classList.remove('avatar-stage--idle');
-      startButton.remove(); // the click goes on to the section, which asks for tilt
-    });
     section.classList.add('avatar-stage--idle');
     section.appendChild(startButton);
     placeStartButton();
@@ -191,7 +189,22 @@ export async function createAvatar({ section, box, onLost }) {
   function resetTilt() { base = null; }
 
   const handlers = {
-    click() { enableTilt(); }, // must run inside the tap for iOS to show its prompt
+    click(event) {
+      enableTilt(); // must run inside the tap for iOS to show its prompt
+      if (event.target.closest?.('a, input, textarea, select')) return;
+      // the first click anywhere on the stage starts it, and already adds shapes
+      if (startButton) {
+        section.classList.remove('avatar-stage--idle');
+        startButton.remove();
+        startButton = null;
+      }
+      if (event.target.closest?.('button:not(.avatar-start)')) return;
+      // experiment: every click or tap on the canvas adds 1-5 shapes
+      if (!project(event)) return;
+      for (let n = 1 + Math.floor(Math.random() * 5); n > 0; n--) swarm.add(point, MAX_SHAPES);
+      follow();
+      dirty = true;
+    },
     pointermove(event) {
       if (event.pointerType === 'touch') return; // a finger moving is scrolling the page
       mouse = { clientX: event.clientX, clientY: event.clientY };

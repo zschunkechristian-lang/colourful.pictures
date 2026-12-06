@@ -124,6 +124,10 @@ button {
   padding-top: var(--gutter);
   padding-right: var(--gutter);
 }
+/* the footer's own top padding is the gap between the two */
+.content > :last-child {
+  margin-bottom: 0;
+}
 
 /* ── Side nav ─────────────────────────────────────────────────────────── */
 
@@ -136,7 +140,7 @@ button {
   justify-content: space-between;
   width: 100px;
   height: 100dvh;
-  padding: var(--gutter);
+  padding: var(--gutter) var(--gutter) 0;
   /* The sidebar blends as one group against whatever is behind it (the contact
      artwork is white), so inside it use the raw pre-blend colours. */
   mix-blend-mode: difference;
@@ -318,6 +322,7 @@ button {
   background: var(--avatar-bg);
 }
 .avatar-stage > canvas {
+  clip-path: inset(0 0 var(--bleed, 0px) 0); /* --bleed: the hidden strip the engine draws below the box */
   position: absolute;
   left: 0;
   z-index: 2;
@@ -847,19 +852,20 @@ button {
 }
 .footer__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* wide enough that the text fits beside one screen of avatar */
+  grid-template-columns: repeat(12, 1fr); /* avatar 7 columns, text 5 */
   column-gap: var(--gutter);
   width: 100%;
   min-height: inherit;
-  padding: 0 var(--gutter) var(--gutter);
+  padding: var(--gutter);
 }
 /* the swarm stops at the avatar box's outer edge instead of spilling into the gutter */
 .footer__grid > canvas {
-  clip-path: inset(0 0 0 var(--gutter));
+  clip-path: inset(0 0 var(--bleed, 0px) var(--gutter));
 }
 .footer__media {
+  grid-column: span 7;
   position: relative;
-  min-height: calc(100dvh - var(--gutter));
+  min-height: calc(100dvh - 2 * var(--gutter));
   overflow: hidden;
 }
 .footer__media > * {
@@ -867,6 +873,7 @@ button {
   inset: 0;
 }
 .footer__col {
+  grid-column: span 5;
   display: flex;
   flex-direction: column;
   row-gap: 32px; /* greeting at the top, contact at the bottom */
@@ -905,15 +912,8 @@ button {
   margin-bottom: 0.75rem;
   font-family: "PP Hatton", sans-serif;
   font-style: italic;
-  font-weight: 300;
-  line-height: 1.2;
-  letter-spacing: 0.1rem;
-}
-.footer__head hr {
-  height: 2px;
-  margin: 0;
-  border: 0;
-  background: var(--fg);
+  font-weight: 200; /* same as the greeting */
+  line-height: 1.15;
 }
 .footer__links {
   display: flex;
@@ -1196,8 +1196,12 @@ body.has-fine-pointer [role="button"] {
     row-gap: var(--gutter);
     overflow: hidden;
   }
+  .footer__media,
+  .footer__col {
+    grid-column: auto;
+  }
   .footer__grid > canvas {
-    clip-path: inset(0 var(--gutter)); /* stacked: the box has a gutter on both sides */
+    clip-path: inset(0 var(--gutter) var(--bleed, 0px)); /* stacked: the box has a gutter on both sides */
   }
   .footer__media {
     min-height: 66lvh;
