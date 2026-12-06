@@ -329,6 +329,26 @@ button {
 .avatar-stage > canvas[data-ready] {
   opacity: 1;
 }
+/* phones: the character is greyed and blurred until the visitor taps the start button */
+.avatar-stage > canvas {
+  transition: opacity 0.8s ease, filter 0.5s ease;
+}
+.avatar-stage--idle > canvas {
+  filter: grayscale(1) blur(6px);
+}
+.avatar-start {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  padding: 0.9em 1.6em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
 .avatar-stage .hero__text,
 .avatar-stage .footer__col {
   position: relative;
