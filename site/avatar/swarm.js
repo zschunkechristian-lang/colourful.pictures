@@ -29,15 +29,16 @@ const WANDER_SPEED = 0.85;
 const GROW_SECONDS = 0.45; // a new shape grows from nothing to full size in this time, easing out
 
 export class Swarm {
-  constructor(scene) {
+  // `count`: shapes to start with; `persistent`: they stay after the cursor leaves ('click' mode)
+  constructor(scene, { count = 0, persistent = false } = {}) {
     this.scene = scene;
     this.active = false;     // anything on screen
     this.following = false;  // cursor is inside the window
     this.target = new THREE.Vector3();
     this.items = [];
     this.clock = 0;          // seconds of drawn time, for the grow-in
-    this.count = 0;          // experiment: starts empty, 1-5 shapes are added per click
-    this.persistent = true;  // shapes stay on screen after the cursor leaves
+    this.count = count;
+    this.persistent = persistent;
     this.view = { x: 4, y: 3, center: { x: 0, y: 0 } }; // visible area: half size and centre
     this.refresh();
   }

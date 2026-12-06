@@ -2,7 +2,15 @@
 // settings panel and paste the values from "Copy settings" here.
 // Units: head radius = 1, seconds.
 
+// How the swarm behaves. Switch here:
+//   'click'  (experiment) starts empty; each click/tap adds 1-5 shapes (up to SWARM.max) that grow in
+//            and stay; the start button shows on every device.
+//   'swarm'  (original) the swarm is already there and follows the cursor; it leaves with the cursor.
+//            The start button shows on touch devices only.
+export const MODE = 'click';
+
 export const SWARM = {
+  max: 138,              // 'click' mode: most shapes on screen
   count: 138,
   size: 0.28,            // average bounding radius of one object
   sizeVariation: 0.51,    // 0 = all equal, 0.9 = very mixed

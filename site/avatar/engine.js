@@ -3,7 +3,7 @@
 // the text side too (the text stays on top). The character is framed in the media box.
 // Loaded on demand by components/Avatar.tsx, so three.js stays out of the main bundle.
 import * as THREE from 'three';
-import { SWARM, SIM } from './config.js';
+import { SWARM, SIM, MODE } from './config.js';
 import { addKeyLight, loadEnvironment, applyLighting } from './look.js';
 import { loadCharacter, HEAD_CENTER } from './character.js';
 import { massProperties } from './mass.js';
@@ -19,7 +19,7 @@ const TAP_HOLD_MS = 2200; // touch: how long the swarm stays after a tap
 const TILT_RANGE = 22;    // tilt: degrees from the middle to the edge of the canvas
 const TILT_SMOOTH = 0.2;  // tilt: share of the remaining distance covered per sensor reading
 const TILT_DRIFT = 0.002; // tilt: how fast the middle follows the way the phone is held
-const MAX_SHAPES = 138; // experiment: shapes per click are random (1-5), up to this many in total
+const CLICK_MODE = MODE === 'click'; // see config.js
 const BLEED = 24; // px the canvas reaches below the box; the cut-off edge (and the blur's fade) stays out of sight
 const REST = 1e-6;
 
@@ -61,7 +61,9 @@ export async function createAvatar({ section, box, onLost }) {
   parts.forEach((p) => scene.add(p.object));
   const collideParts = createPartCollisions(parts);
 
-  const swarm = new Swarm(scene);
+  const swarm = CLICK_MODE
+    ? new Swarm(scene, { persistent: true })
+    : new Swarm(scene, { count: Math.round(SWARM.count * (lite ? 0.5 : 1)) }); // phones: half as many
   let dirty = true; // draw even though nothing moves
 
   // --- size and framing --------------------------------------------------------
@@ -129,7 +131,7 @@ export async function createAvatar({ section, box, onLost }) {
 
   // --- start button (experiment: on every device) ---
   let startButton = null;
-  {
+  if (CLICK_MODE || matchMedia('(pointer: coarse)').matches) {
     startButton = document.createElement('button');
     startButton.type = 'button';
     startButton.className = 'avatar-start';
@@ -198,10 +200,10 @@ export async function createAvatar({ section, box, onLost }) {
         startButton.remove();
         startButton = null;
       }
-      if (event.target.closest?.('button:not(.avatar-start)')) return;
+      if (!CLICK_MODE || event.target.closest?.('button:not(.avatar-start)')) return;
       // experiment: every click or tap on the canvas adds 1-5 shapes
       if (!project(event)) return;
-      for (let n = 1 + Math.floor(Math.random() * 5); n > 0; n--) swarm.add(point, MAX_SHAPES);
+      for (let n = 1 + Math.floor(Math.random() * 5); n > 0; n--) swarm.add(point, SWARM.max);
       follow();
       dirty = true;
     },
