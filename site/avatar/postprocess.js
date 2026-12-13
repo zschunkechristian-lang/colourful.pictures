@@ -8,7 +8,7 @@ import { LIGHT } from './config.js';
 
 // The scene is rendered on transparency and stays that way: the canvas lies over the
 // page, which supplies the background colour. Only the objects are tone mapped.
-const OutputShader = {
+export const OutputShader = {
   uniforms: {
     tDiffuse: { value: null },
   },

@@ -764,6 +764,24 @@ button {
   height: 100%;
 }
 
+/* The interactive block of shapes: a full screen inside the gutters */
+.blocks-section {
+  height: calc(100dvh - 40px);
+  margin-bottom: var(--gutter);
+}
+/* a slot for an interactive experiment (components/ExperimentSlot.tsx) */
+.experiment {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.experiment__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* Full-bleed clip with a big title on top */
 .feature {
   position: relative;
@@ -1190,7 +1208,8 @@ body.has-fine-pointer [role="button"] {
   .feature {
     height: 100%;
   }
-  .reel {
+  .reel,
+  .blocks-section {
     height: 66lvh;
   }
   .feature__title {
@@ -1245,4 +1264,18 @@ body.has-fine-pointer [role="button"] {
    so the hero's poster frame never shows */
 :root[data-vt-fly]:not([data-vt-ready]) .hero__media > .media {
   opacity: 0;
+}
+
+/* ── Blocks (three.js sketch, pages/blocks) ───────────────────────────── */
+
+.content.blocks {
+  height: 100dvh;
+  padding: var(--gutter) var(--gutter) var(--gutter) 0; /* the sidebar supplies the left one */
+}
+@media (max-width: 991px) {
+  .content.blocks {
+    padding: 0 0 var(--gutter); /* the frame and the top bar supply the others */
+    flex: none; /* the frame is a column here: `flex: 1` would override the height */
+    height: calc(100dvh - 120px); /* under the top bar */
+  }
 }

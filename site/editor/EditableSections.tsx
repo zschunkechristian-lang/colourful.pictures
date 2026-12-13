@@ -19,7 +19,7 @@ const swap = <T,>(a: T[], i: number, j: number) => { const n = [...a]; [n[i], n[
 
 const TYPE_LABEL: Record<Section["type"], string> = {
   hero: "Hero", film: "Film", credits: "Credits", statement: "Statement", carousel: "Carousel",
-  row: "Row", feature: "Feature", reel: "Reel",
+  row: "Row", feature: "Feature", reel: "Reel", blocks: "Blocks",
 };
 
 export type MenuGroup = { head: string; items: { key: string; label: string }[] };

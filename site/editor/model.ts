@@ -29,6 +29,7 @@ export const CATALOG: CatalogEntry[] = [
   { key: "statement", label: "Statement", group: "Section", make: () => ({ id: newId(), type: "statement", from: 3, to: 10, align: "center", text: "" }) },
   { key: "feature", label: "Feature (full-bleed clip + title)", group: "Section", make: () => ({ id: newId(), type: "feature", title: "", media: null }) },
   { key: "reel", label: "Reel (full-screen clip)", group: "Section", make: () => ({ id: newId(), type: "reel", media: null }) },
+  { key: "blocks", label: "Blocks (interactive shapes)", group: "Section", make: () => ({ id: newId(), type: "blocks" }) },
   { key: "carousel", label: "Carousel", group: "Section", make: (slug) => ({ id: newId(), type: "carousel", project: slug, frames: [] }) },
   { key: "film", label: "Film player", group: "Section", make: () => ({ id: newId(), type: "film", project: "" }) },
 ];

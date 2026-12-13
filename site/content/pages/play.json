@@ -4,6 +4,10 @@
   "description": "Experiments, sketches and personal work by Christian Zschunke: slit-scan, felt, portraits and more.",
   "sections": [
     {
+      "id": "b10c5a01",
+      "type": "blocks"
+    },
+    {
       "id": "d3f7f5e8",
       "type": "row",
       "cells": [

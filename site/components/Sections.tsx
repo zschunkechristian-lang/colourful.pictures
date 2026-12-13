@@ -2,6 +2,7 @@ import type { ComponentType, CSSProperties, ReactNode } from "react";
 import type { Cell, Section, SiteData, Tile } from "../lib/types";
 import { MediaView } from "./Media";
 import { Avatar } from "./Avatar";
+import { Blocks } from "./Blocks";
 import { Player } from "./Player";
 import { Carousel } from "./Carousel";
 
@@ -198,6 +199,12 @@ export function SectionView({ section, edit, slug }: { section: Section; edit?: 
         <section className="reel" data-reveal="fade">
           <MediaView media={section.media} />
           {edit?.mediaSlot(section)}
+        </section>
+      );
+    case "blocks":
+      return (
+        <section className="blocks-section" data-reveal="fade">
+          <Blocks />
         </section>
       );
     case "feature":
