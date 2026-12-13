@@ -55,6 +55,8 @@ export const sectionSchema = z.discriminatedUnion("type", [
   // full-viewport clip without text (home page reel)
   z.strictObject({ id, type: z.literal("reel"), media: mediaSchema.nullable() }),
   z.strictObject({ id, type: z.literal("feature"), title: z.string(), media: mediaSchema.nullable() }),
+  // the interactive three.js block of shapes; it has no content to edit (settings live in experience/blocks)
+  z.strictObject({ id, type: z.literal("blocks") }),
 ]);
 
 export const projectSchema = z.strictObject({
