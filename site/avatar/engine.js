@@ -10,7 +10,6 @@ import { massProperties } from './mass.js';
 import { Part } from './parts.js';
 import { Swarm } from './swarm.js';
 import { createPipeline } from './postprocess.js';
-import { mountRippleDebug } from './debugRipple.js';
 import { createPartCollisions } from './partCollisions.js';
 
 // framing of the character inside the media box, matching the original portrait render
@@ -191,6 +190,18 @@ export async function createAvatar({ section, box, onLost }) {
 
   function resetTilt() { base = null; }
 
+  // a small ring where the tap landed; it removes itself when its animation ends
+  function showTap({ clientX, clientY }) {
+    const rect = section.getBoundingClientRect();
+    const ring = document.createElement('span');
+    ring.className = 'avatar-tap';
+    ring.setAttribute('aria-hidden', 'true');
+    ring.style.left = `${clientX - rect.left}px`;
+    ring.style.top = `${clientY - rect.top}px`;
+    ring.addEventListener('animationend', () => ring.remove());
+    section.appendChild(ring);
+  }
+
   const handlers = {
     click(event) {
       enableTilt(); // must run inside the tap for iOS to show its prompt
@@ -206,8 +217,7 @@ export async function createAvatar({ section, box, onLost }) {
       if (!project(event)) return;
       for (let n = 1 + Math.floor(Math.random() * 5); n > 0; n--) swarm.add(point, SWARM.max);
       follow();
-      const rect = canvas.getBoundingClientRect();
-      pipeline.ripple((event.clientX - rect.left) / rect.width, 1 - (event.clientY - rect.top) / rect.height);
+      showTap(event);
       dirty = true;
     },
     pointermove(event) {
@@ -242,10 +252,6 @@ export async function createAvatar({ section, box, onLost }) {
     if (project(mouse)) follow();
     else leave();
   };
-  // slider panel for the ripple: in dev, or with ?debug in the URL
-  const removeDebug = CLICK_MODE && (import.meta.env.DEV || /[?&]debug/.test(location.search))
-    ? mountRippleDebug(() => { pipeline.ripple(0.5, 0.5); dirty = true; })
-    : null;
   const onBlur = () => { mouse = null; leave(); };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('blur', onBlur);
@@ -272,7 +278,7 @@ export async function createAvatar({ section, box, onLost }) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     // nothing is moving: keep the last picture and spare the GPU
-    if (!dirty && !pipeline.rippling && !swarm.active && parts.every(atRest)) return;
+    if (!dirty && !swarm.active && parts.every(atRest)) return;
     dirty = false;
     advance(Math.max(dt, 0));
   }
@@ -320,10 +326,10 @@ export async function createAvatar({ section, box, onLost }) {
         object.material?.dispose();
       });
       startButton?.remove();
+      section.querySelectorAll('.avatar-tap').forEach((ring) => ring.remove());
       section.classList.remove('avatar-stage--idle');
       keyLight.dispose();
       environment.dispose();
-      removeDebug?.();
       pipeline.dispose();
       renderer.dispose();
       renderer.forceContextLoss(); // browsers allow only a few live WebGL contexts
